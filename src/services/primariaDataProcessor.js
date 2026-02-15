@@ -5,15 +5,15 @@
  */
 
 // Helper para calcular la desviación estándar
-const calcularDesviacionEstandar = (array, media) => {
+function calcularDesviacionEstandar(array, media) {
   if (array.length < 2) return 0;
   const n = array.length;
   const varianza = array.reduce((acc, val) => acc + Math.pow(val - media, 2), 0) / (n - 1);
   return Math.sqrt(varianza);
-};
+}
 
 // Helper para calcular la moda
-const calcularModa = (array) => {
+function calcularModa(array) {
   if (array.length === 0) return null;
   const frequency = {};
   let maxFreq = 0;
@@ -34,12 +34,11 @@ const calcularModa = (array) => {
     }
   }
   return modes.join(', ');
-};
+}
 
 
-export const preprocesarCSVCPrimaria = (csvText) => {
-  const lineas = csvText.split('
-').map(l => l.trim()).filter(l => l);
+export function preprocesarCSVCPrimaria(csvText) {
+  const lineas = csvText.split('\n').map(l => l.trim()).filter(l => l);
 
   if (lineas.length < 4) {
     // No es el formato esperado, devolver el texto original
@@ -81,7 +80,7 @@ export const preprocesarCSVCPrimaria = (csvText) => {
 
     columnMap.forEach((colInfo, i) => {
         // Nos interesan las notas finales del 1T
-        if (colInfo.dimension === 'FINAL' && colInfo.trimester === '1T') {
+        if (colInfo && colInfo.dimension === 'FINAL' && colInfo.trimester === '1T') {
             const subjectName = colInfo.subject;
             const gradeStr = cols[i]?.replace(/"/g, '').replace(',', '.').trim();
             const grade = parseFloat(gradeStr);
@@ -144,40 +143,25 @@ export const preprocesarCSVCPrimaria = (csvText) => {
   }).filter(Boolean);
 
   // 4. Construir el nuevo CSV
-  let output = '#METADATA
-';
-  output += 'Campo;Valor
-';
-  output += 'Trimestre;1EV
-';
-  output += 'CursoAcademico;2025-2026
-';
-  output += 'Centro;Escola Primària
+  let output = '#METADATA\n';
+  output += 'Campo;Valor\n';
+  output += 'Trimestre;1EV\n';
+  output += 'CursoAcademico;2025-2026\n';
+  output += 'Centro;Escola Primària\n\n';
 
-';
-
-  output += '#ESTADISTICAS
-';
+  output += '#ESTADISTICAS\n';
   const headers = ['Nivel', 'Asignatura', 'Registros', 'NotaMedia', 'Desviacion', 'Moda', 'Aprobados', 'Suspendidos', 'ModaAprobados', 'ModaSuspendidos', 'Dist1', 'Dist2', 'Dist3', 'Dist4', 'Dist5', 'Dist6', 'Dist7', 'Dist8', 'Dist9', 'Dist10'];
-  output += headers.join(';') + '
-';
+  output += headers.join(';') + '\n';
   
   estadisticas.forEach(stat => {
-    output += headers.map(h => stat[h]).join(';') + '
-';
+    output += headers.map(h => stat[h]).join(';') + '\n';
   });
   
-  output += '
-#CORRELACIONES
-';
-  output += 'Nivel;Asignatura1;Asignatura2;Correlacion
-
-';
+  output += '\n#CORRELACIONES\n';
+  output += 'Nivel;Asignatura1;Asignatura2;Correlacion\n\n';
   
-  output += '#AGRUPACIONES
-';
-  output += 'Asignatura;Grupos
-';
+  output += '#AGRUPACIONES\n';
+  output += 'Asignatura;Grupos\n';
 
   return output;
-};
+}
