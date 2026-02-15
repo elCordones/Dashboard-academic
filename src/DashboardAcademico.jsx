@@ -12,8 +12,6 @@ import { useStatisticalCalculations } from './hooks/useStatisticalCalculations.j
 import { useDifficultyAnalysis } from './hooks/useDifficultyAnalysis.js';
 import { useKPICalculation } from './hooks/useKPICalculation.js';
 import KPICentro from './components/kpi/KPICentro.jsx';
-import KPIDetalle from './components/kpi/KPIDetalle.jsx';
-import KPIComparativa from './components/kpi/KPIComparativa.jsx';
 import { HelpModal } from './components/modals/HelpModal.jsx';
 import { ReportModal } from './components/modals/ReportModal.jsx';
 import { MainLayout } from './components/layout/MainLayout.jsx';
@@ -51,7 +49,7 @@ const DashboardAcademico = () => {
   // UI State
   const [trimestreSeleccionado, setTrimestreSeleccionado] = useState(null);
   const [vistaActual, setVistaActual] = useState('kpis'); // 'kpis', 'dispersion', 'estadisticas', 'correlaciones', 'evolucion', 'dificultad', 'asignaturas'
-  const [vistaKPI, setVistaKPI] = useState('centro'); // 'centro', 'detalle', 'comparativa'
+
   const [selecciones, setSelecciones] = useState([]);
   const [mostrarModalConfirm, setMostrarModalConfirm] = useState(false);
   const [trimestrePendiente, setTrimestrePendiente] = useState(null);
@@ -1965,49 +1963,8 @@ const DashboardAcademico = () => {
           {/* Panel de KPIs Globales con Navegación por Pestañas */}
           {kpisGlobales && (
             <div className="mb-6">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-gray-900">{t('kpis')}</h3>
-                {/* Navegación por pestañas */}
-                <div className="flex gap-2 bg-gray-100 p-1 rounded-lg">
-                  <button
-                    onClick={() => setVistaKPI('centro')}
-                    className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
-                      vistaKPI === 'centro'
-                        ? 'bg-white text-gray-900 '
-                        : 'text-gray-600 hover:text-gray-900'
-                    }`}
-                  >
-                    {t('center') || 'Centro'}
-                  </button>
-                  <button
-                    onClick={() => setVistaKPI('detalle')}
-                    className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
-                      vistaKPI === 'detalle'
-                        ? 'bg-white text-gray-900 '
-                        : 'text-gray-600 hover:text-gray-900'
-                    }`}
-                  >
-                    {t('detail') || 'Detalle'}
-                  </button>
-                  {modoEtapa !== 'TODOS' && (
-                    <button
-                      onClick={() => setVistaKPI('comparativa')}
-                      className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
-                        vistaKPI === 'comparativa'
-                          ? 'bg-white text-gray-900 '
-                          : 'text-gray-600 hover:text-gray-900'
-                      }`}
-                    >
-                      {t('comparison') || 'Comparativa'}
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Renderizar componente según vista seleccionada */}
-              {vistaKPI === 'centro' && <KPICentro kpis={kpisGlobales} t={t} modoEtapa={modoEtapa} />}
-              {vistaKPI === 'detalle' && <KPIDetalle kpis={kpisGlobales} t={t} modoEtapa={modoEtapa} />}
-              {vistaKPI === 'comparativa' && <KPIComparativa kpis={kpisGlobales} t={t} modoEtapa={modoEtapa} />}
+              {/* Renderizar componente de KPIs del Centro */}
+              <KPICentro kpis={kpisGlobales} t={t} modoEtapa={modoEtapa} />
             </div>
           )}
 
@@ -4233,58 +4190,7 @@ const DashboardAcademico = () => {
       {vistaActual === 'asignaturas' && (
         <div className="max-w-7xl mx-auto">
           <div className="bg-white rounded-xl border border-gray-200 p-6">
-            {/* Filtros */}
-            <div className="flex flex-col md:flex-row gap-4 mb-6">
-              <div className="flex-1">
-                <label className="block text-sm font-medium text-gray-700 mb-2">{t('filterByTrimester')}</label>
-                <select
-                  value={filtroTrimestre}
-                  onChange={(e) => setFiltroTrimestre(e.target.value)}
-                  className="w-full py-2 px-3 border border-gray-300 rounded-lg text-sm bg-white"
-                >
-                  <option value="ALL">{t('allTrimesters')}</option>
-                  {trimestresDisponibles
-                    .filter(t => {
-                      if (modoEtapa === 'TODOS') return true;
-                      const parsed = parseTrimestre(t);
-                      return parsed && parsed.etapa === modoEtapa;
-                    })
-                    .map(trim => (
-                      <option key={trim} value={trim}>{formatearNombreTrimestre(trim)}</option>
-                    ))}
-                </select>
-              </div>
-              <div className="flex-1">
-                <label className="block text-sm font-medium text-gray-700 mb-2">{t('filterByLevel')}</label>
-                <select
-                  value={filtroNivel}
-                  onChange={(e) => setFiltroNivel(e.target.value)}
-                  className="w-full py-2 px-3 border border-gray-300 rounded-lg text-sm bg-white"
-                >
-                  <option value="ALL">{t('allLevels')}</option>
-                  <option value="GLOBAL">{t('global')}</option>
-                  {['1EEM', '2EEM', '3EEM', '4EEM', '1EPM', '2EPM', '3EPM', '4EPM', '5EPM', '6EPM'].map(nivel => (
-                    <option key={nivel} value={nivel}>{nivel}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex-1">
-                <label className="block text-sm font-medium text-gray-700 mb-2">{t('filterByGroup')}</label>
-                <select
-                  value={filtroGrupo}
-                  onChange={(e) => setFiltroGrupo(e.target.value)}
-                  className="w-full py-2 px-3 border border-gray-300 rounded-lg text-sm bg-white"
-                  disabled={obtenerGruposDisponibles().length === 0}
-                >
-                  <option value="ALL">{t('allGroups')}</option>
-                  {obtenerGruposDisponibles().map(grupo => (
-                    <option key={grupo} value={grupo}>
-                      {grupo.charAt(0).toUpperCase() + grupo.slice(1)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
+
 
             {/* Grid de asignaturas */}
             {(() => {

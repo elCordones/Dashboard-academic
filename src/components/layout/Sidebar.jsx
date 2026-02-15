@@ -97,26 +97,6 @@ export const Sidebar = ({
           />
         </div>
 
-        {/* Selector de Etapa */}
-        {availableStages.length > 1 && (
-          <div className={`px-2 mb-4 ${collapsed ? 'flex justify-center' : ''}`}>
-            {!collapsed && (
-              <span className="px-2 text-[10px] font-bold text-gray-500 uppercase tracking-wider">
-                {t('stage')}
-              </span>
-            )}
-            <div className="mt-1">
-              <StageModeSwitcher
-                availableStages={availableStages}
-                currentStage={currentStage}
-                onStageChange={onStageChange}
-                t={t}
-                vertical={!collapsed}
-                compact={collapsed}
-              />
-            </div>
-          </div>
-        )}
 
         {/* Umbrales */}
         <div className="px-2 mb-4">
