@@ -701,12 +701,7 @@ const DashboardAcademico = () => {
     }
   }, [modoEtapa, compararNiveles, trimestreSeleccionado, nivelesSinGlobalEtapa, asignaturaComparada, datosCompletos, trimestresDisponibles, detectarEtapa]);
 
-  // Cambiar vista de KPI si está en comparativa y cambia a modo TODOS
-  useEffect(() => {
-    if (modoEtapa === 'TODOS' && vistaKPI === 'comparativa') {
-      setVistaKPI('centro');
-    }
-  }, [modoEtapa, vistaKPI]);
+
 
   // Activar comparación de niveles
   const activarCompararNiveles = useCallback(() => {
